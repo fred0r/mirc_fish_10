@@ -28,6 +28,10 @@ typedef int(__cdecl* OSSL_PROVIDER_available_proc)(void*, const char* name);
 /* own module handle */
 extern HMODULE g_hModule;
 
+/* OpenSSL version tracking - true if using OpenSSL 4.x, false if 3.x */
+extern bool g_SSLVersion4;
+extern bool g_SSLLoaded;
+
 
 /* some debug helper business */
 void _fishInjectDebugMsg(const char* a_file, int a_line, const char* a_function, const std::string& a_message);

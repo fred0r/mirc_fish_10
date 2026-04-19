@@ -32,6 +32,8 @@
 
 /* global vars */
 HMODULE g_hModule = nullptr;
+bool g_SSLVersion4 = false;
+bool g_SSLLoaded = false;
 
 /* static vars */
 static bool s_loaded = false;
@@ -438,8 +440,19 @@ extern "C" void __stdcall LoadDll(LOADINFO * info)
 
 	INJECT_DEBUG_MSG("");
 
-	const HMODULE hInstSSLLib = ::GetModuleHandleW(L"libssl-3.dll");
-	const HMODULE hInstCryptoLib = ::GetModuleHandleW(L"libcrypto-3.dll");
+	HMODULE hInstSSLLib = ::GetModuleHandleW(L"libssl-4.dll");
+	HMODULE hInstCryptoLib = ::GetModuleHandleW(L"libcrypto-4.dll");
+
+	if (hInstSSLLib == nullptr || hInstCryptoLib == nullptr)
+	{
+		hInstSSLLib = ::GetModuleHandleW(L"libssl-3.dll");
+		hInstCryptoLib = ::GetModuleHandleW(L"libcrypto-3.dll");
+		g_SSLVersion4 = false;
+	}
+	else
+	{
+		g_SSLVersion4 = true;
+	}
 
 	if (LOWORD(info->mVersion) < 7 || HIWORD(info->mVersion) < 73)
 	{
@@ -458,6 +471,8 @@ extern "C" void __stdcall LoadDll(LOADINFO * info)
 		return;
 	}
 
+	g_SSLLoaded = true;
+
 	const auto OSSL_PROVIDER_load = (OSSL_PROVIDER_load_proc)::GetProcAddress(hInstCryptoLib, "OSSL_PROVIDER_load");
 	const auto OSSL_PROVIDER_available = (OSSL_PROVIDER_available_proc)::GetProcAddress(hInstCryptoLib, "OSSL_PROVIDER_available");
 	void* legacyCryptoAlgorithmsProvider = nullptr;
@@ -468,8 +483,9 @@ extern "C" void __stdcall LoadDll(LOADINFO * info)
 
 		if (::GetModuleFileNameA(hInstCryptoLib, cryptLibDirectoryBuf, 4000) != 0)
 		{
+			const char* legacyDllName = g_SSLVersion4 ? "libcrypto-legacy.dll" : "libcrypto-legacy.dll";
 			if (::PathRemoveFileSpecA(cryptLibDirectoryBuf)
-				&& ::PathAppendA(cryptLibDirectoryBuf, "libcrypto-legacy.dll"))
+				&& ::PathAppendA(cryptLibDirectoryBuf, legacyDllName))
 			{
 				legacyCryptoAlgorithmsProvider = OSSL_PROVIDER_load(nullptr, cryptLibDirectoryBuf);
 			}

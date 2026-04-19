@@ -1,5 +1,7 @@
-﻿#define ReleaseDir "..\Release"
-#define OpenSSLVer GetStringFileInfo(ReleaseDir + "\libssl-3.dll", "ProductVersion")
+#define ReleaseDir "..\Release"
+#define OpenSSLVer3 GetStringFileInfo(ReleaseDir + "\libssl-3.dll", "ProductVersion")
+#define OpenSSLVer4 GetStringFileInfo(ReleaseDir + "\libssl-4.dll", "ProductVersion")
+#define OpenSSLVer (OpenSSLVer4 <> '' ? OpenSSLVer4 + ' (OpenSSL 4.x)' : OpenSSLVer3 + ' (OpenSSL 3.x)')
 #define BuildTime GetFileDateTimeString(ReleaseDir + "\fish_10.dll", 'yyyy/mm/dd hh:nn:ss', '-', ':')
 #define SetupBuildDate GetFileDateTimeString(ReleaseDir + "\fish_10.dll", 'yyyy/mm/dd', '-', ':')
 #define SetupBuildDateMachine GetFileDateTimeString(ReleaseDir + "\fish_10.dll", 'yyyy/mm/dd', '.', ':')
@@ -30,6 +32,9 @@ LanguageDetectionMethod=none
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Files]
+Source: "{#ReleaseDir}\libcrypto-4.dll"; DestDir: "{code:mIRCExeDir}"; Flags: ignoreversion overwritereadonly
+Source: "{#ReleaseDir}\libcrypto-legacy.dll"; DestDir: "{code:mIRCExeDir}"; Flags: ignoreversion overwritereadonly
+Source: "{#ReleaseDir}\libssl-4.dll"; DestDir: "{code:mIRCExeDir}"; Flags: ignoreversion overwritereadonly
 Source: "{#ReleaseDir}\libcrypto-3.dll"; DestDir: "{code:mIRCExeDir}"; Flags: ignoreversion overwritereadonly
 Source: "{#ReleaseDir}\libcrypto-legacy.dll"; DestDir: "{code:mIRCExeDir}"; Flags: ignoreversion overwritereadonly
 Source: "{#ReleaseDir}\libssl-3.dll"; DestDir: "{code:mIRCExeDir}"; Flags: ignoreversion overwritereadonly

@@ -1,3 +1,9 @@
+== OpenSSL 4.0 Support (TBD) ==
+  * Dual OpenSSL support: Try OpenSSL 4.x first, fall back to 3.x
+  * libssl-4.dll / libcrypto-4.dll (OpenSSL 4.x preferred)
+  * libssl-3.dll / libcrypto-3.dll / libcrypto-legacy.dll (OpenSSL 3.x fallback)
+  * Updated installer and release packaging
+
 == 2023-07-08 ==
   * mirc_fish_10-setup-2023-07-08.exe
     SHA-256: 2803D1F1F5E2AA384F2A5A85AB08ECCAD9F291AE040DB39D36C16A5FDDBF0440
